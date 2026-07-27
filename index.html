@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MessMate - Student Mess & Expense Tracker</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            padding: 20px 10px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* App Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .brand h1 {
+            font-size: 1.6rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Buttons & Controls */
+        .btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-danger { background: #fee2e2; color: var(--danger); }
+        .btn-danger:hover { background: #fca5a5; }
+        .btn-secondary { background: #f1f5f9; color: var(--text-main); }
+        .btn-secondary:hover { background: #e2e8f0; }
+
+        /* Metric Dashboard Cards */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .metric-card h3 {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .metric-card .value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .metric-card .subtitle {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Tabs Navigation */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 8px;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 8px 18px;
+            background: none;
+            border: none;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Main Content Layout */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .panel-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .panel-grid { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Forms & Inputs */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        /* Tables */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        th {
+            background: #f1f5f9;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        tr:hover { background-color: #f8fafc; }
+
+        /* Status Badges */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .badge-neutral { background: #e2e8f0; color: #475569; }
+
+        /* Meal Entry Row */
+        .meal-input-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .meal-counter {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .meal-counter input {
+            width: 60px;
+            text-align: center;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 10px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <header>
+        <div class="brand">
+            <h1>🏠 MessMate</h1>
+            <p>Student Mess & Expense Management System</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-secondary" onclick="demoData()">Load Demo Data</button>
+            <button class="btn btn-danger" onclick="resetAllData()">Reset Month</button>
+        </div>
+    </header>
+
+    <!-- Metrics Dashboard -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <h3>Total Grocery Spent</h3>
+            <div class="value" id="dash-total-spent">৳0.00</div>
+            <div class="subtitle">Total mess expenses</div>
+        </div>
+        <div class="metric-card">
+            <h3>Total Meals</h3>
+            <div class="value" id="dash-total-meals">0</div>
+            <div class="subtitle">Total meals served</div>
+        </div>
+        <div class="metric-card">
+            <h3>Current Meal Rate</h3>
+            <div class="value" style="color: var(--primary);" id="dash-meal-rate">৳0.00</div>
+            <div class="subtitle">Spent / Total Meals</div>
+        </div>
+        <div class="metric-card">
+            <h3>Active Members</h3>
+            <div class="value" id="dash-member-count">0</div>
+            <div class="subtitle">Living in mess</div>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('summary-tab', this)">📊 Balance Summary</button>
+        <button class="tab-btn" onclick="switchTab('meals-tab', this)">🍲 Daily Meal Log</button>
+        <button class="tab-btn" onclick="switchTab('expenses-tab', this)">🛒 Grocery Expenses</button>
+        <button class="tab-btn" onclick="switchTab('members-tab', this)">👥 Members</button>
+    </div>
+
+    <!-- TAB 1: SUMMARY & BALANCES -->
+    <div id="summary-tab" class="tab-content active">
+        <div class="card">
+            <h2>Individual Calculation Summary</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Member Name</th>
+                            <th>Total Meals</th>
+                            <th>Meal Cost (BDT)</th>
+                            <th>Total Deposit</th>
+                            <th>Final Balance</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="summary-table-body">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: DAILY MEALS LOG -->
+    <div id="meals-tab" class="tab-content">
+        <div class="panel-grid">
+            <!-- Meal Entry Form -->
+            <div class="card">
+                <h2>Record Daily Meals</h2>
+                <div class="form-group">
+                    <label>Select Date</label>
+                    <input type="date" id="meal-date" class="form-control">
+                </div>
+                <div id="meal-members-list">
+                    <!-- Populated dynamically with member list & meal inputs -->
+                </div>
+                <button class="btn btn-primary" style="width: 100%; margin-top: 15px;" onclick="saveDailyMeals()">Save Meals for Date</button>
+            </div>
+
+            <!-- Meal History Log -->
+            <div class="card">
+                <h2>Meal History Log</h2>
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Member</th>
+                                <th>Meal Count</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="meal-history-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: GROCERY EXPENSES -->
+    <div id="expenses-tab" class="tab-content">
+        <div class="panel-grid">
+            <!-- Add Expense Form -->
+            <div class="card">
+                <h2>Add Grocery Deposit</h2>
+                <form id="expense-form" onsubmit="addExpense(event)">
+                    <div class="form-group">
+                        <label>Buyer Name</label>
+                        <select id="exp-buyer" class="form-control" required>
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount (BDT)</label>
+                        <input type="number" step="0.01" id="exp-amount" class="form-control" placeholder="e.g. 1500" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Item Description</label>
+                        <input type="text" id="exp-desc" class="form-control" placeholder="e.g. Rice, Oil, Vegetables" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="exp-date" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Add Expense</button>
+                </form>
+            </div>
+
+            <!-- Expense History -->
+            <div class="card">
+                <h2>Grocery Transaction List</h2>
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Buyer</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expense-history-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 4: MEMBER MANAGEMENT -->
+    <div id="members-tab" class="tab-content">
+        <div class="panel-grid">
+            <!-- Add Member Form -->
+            <div class="card">
+                <h2>Add New Member</h2>
+                <form onsubmit="addMember(event)">
+                    <div class="form-group">
+                        <label>Member Name</label>
+                        <input type="text" id="member-name-input" class="form-control" placeholder="e.g. Tanvir" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Add Member</button>
+                </form>
+            </div>
+
+            <!-- Active Members List -->
+            <div class="card">
+                <h2>Active Mess Members</h2>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="members-list-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    /**
+     * MessMate Application State & LocalStorage Manager
+     */
+    const STORAGE_KEY = 'messmate_app_data_v1';
+
+    let state = {
+        members: [],   // Array of { id, name }
+        expenses: [],  // Array of { id, buyerId, amount, desc, date }
+        meals: []      // Array of { id, date, memberId, count }
+    };
+
+    // Initialize App
+    document.addEventListener('DOMContentLoaded', () => {
+        loadState();
+        // Set default dates to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('meal-date').value = today;
+        document.getElementById('exp-date').value = today;
+
+        // Add event listener to date input to load meals for selected date
+        document.getElementById('meal-date').addEventListener('change', renderMealEntryInputs);
+
+        renderApp();
+    });
+
+    // Save to LocalStorage
+    function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderApp();
+    }
+
+    // Load from LocalStorage
+    function loadState() {
+        const data = localStorage.getItem(STORAGE_KEY);
+        if (data) {
+            try {
+                state = JSON.parse(data);
+            } catch (e) {
+                console.error("Failed to parse stored state", e);
+            }
+        }
+    }
+
+    /**
+     * UI Tab Switcher
+     */
+    function switchTab(tabId, element) {
+        document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(tb => tb.classList.remove('active'));
+
+        document.getElementById(tabId).classList.add('active');
+        element.classList.add('active');
+    }
+
+    /**
+     * Main Render Orchestrator
+     */
+    function renderApp() {
+        renderDashboard();
+        renderSummaryTable();
+        renderMealEntryInputs();
+        renderMealHistory();
+        renderExpenseHistory();
+        renderMembersList();
+        renderBuyerDropdown();
+    }
+
+    /**
+     * 1. Dashboard Calculations Logic
+     */
+    function calculateTotals() {
+        const totalSpent = state.expenses.reduce((sum, exp) => sum + parseFloat(exp.amount || 0), 0);
+        const totalMeals = state.meals.reduce((sum, m) => sum + parseFloat(m.count || 0), 0);
+        const mealRate = totalMeals > 0 ? (totalSpent / totalMeals) : 0;
+
+        return { totalSpent, totalMeals, mealRate };
+    }
+
+    function renderDashboard() {
+        const { totalSpent, totalMeals, mealRate } = calculateTotals();
+
+        document.getElementById('dash-total-spent').innerText = `৳${totalSpent.toFixed(2)}`;
+        document.getElementById('dash-total-meals').innerText = totalMeals.toFixed(1);
+        document.getElementById('dash-meal-rate').innerText = `৳${mealRate.toFixed(2)}`;
+        document.getElementById('dash-member-count').innerText = state.members.length;
+    }
+
+    /**
+     * 2. Summary & Individual Balances Rendering
+     */
+    function renderSummaryTable() {
+        const { mealRate } = calculateTotals();
+        const tbody = document.getElementById('summary-table-body');
+        tbody.innerHTML = '';
+
+        if (state.members.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No mess members added yet. Go to 'Members' tab to add.</td></tr>`;
+            return;
+        }
+
+        state.members.forEach(member => {
+            // Calculate individual meals
+            const memberMeals = state.meals
+                .filter(m => m.memberId === member.id)
+                .reduce((sum, m) => sum + parseFloat(m.count || 0), 0);
+
+            // Calculate meal cost
+            const mealCost = memberMeals * mealRate;
+
+            // Calculate total deposit/spent by member
+            const memberDeposit = state.expenses
+                .filter(e => e.buyerId === member.id)
+                .reduce((sum, e) => sum + parseFloat(e.amount || 0), 0);
+
+            // Net balance = Deposit - Meal Cost
+            const netBalance = memberDeposit - mealCost;
+
+            let badgeHtml = '';
+            if (netBalance > 0.01) {
+                badgeHtml = `<span class="badge badge-success">To Get Back ৳${Math.abs(netBalance).toFixed(2)}</span>`;
+            } else if (netBalance < -0.01) {
+                badgeHtml = `<span class="badge badge-danger">To Pay ৳${Math.abs(netBalance).toFixed(2)}</span>`;
+            } else {
+                badgeHtml = `<span class="badge badge-neutral">Settled</span>`;
+            }
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${escapeHtml(member.name)}</strong></td>
+                <td>${memberMeals.toFixed(1)}</td>
+                <td>৳${mealCost.toFixed(2)}</td>
+                <td>৳${memberDeposit.toFixed(2)}</td>
+                <td style="font-weight: 700; color: ${netBalance >= 0 ? 'var(--success)' : 'var(--danger)'}">
+                    ${netBalance >= 0 ? '+' : ''}৳${netBalance.toFixed(2)}
+                </td>
+                <td>${badgeHtml}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    /**
+     * 3. Meal Management Methods
+     */
+    function renderMealEntryInputs() {
+        const container = document.getElementById('meal-members-list');
+        const selectedDate = document.getElementById('meal-date').value;
+        container.innerHTML = '';
+
+        if (state.members.length === 0) {
+            container.innerHTML = `<div class="empty-state">Please add members first.</div>`;
+            return;
+        }
+
+        state.members.forEach(member => {
+            // Check if there's already a saved meal entry for this date and member
+            const existingEntry = state.meals.find(m => m.date === selectedDate && m.memberId === member.id);
+            const currentCount = existingEntry ? existingEntry.count : 0;
+
+            const div = document.createElement('div');
+            div.className = 'meal-input-row';
+            div.innerHTML = `
+                <span><strong>${escapeHtml(member.name)}</strong></span>
+                <div class="meal-counter">
+                    <button type="button" class="btn btn-secondary" onclick="adjustMealInput('${member.id}', -0.5)">-</button>
+                    <input type="number" step="0.5" min="0" class="form-control meal-val-input" data-member-id="${member.id}" value="${currentCount}">
+                    <button type="button" class="btn btn-secondary" onclick="adjustMealInput('${member.id}', 0.5)">+</button>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function adjustMealInput(memberId, delta) {
+        const input = document.querySelector(`.meal-val-input[data-member-id="${memberId}"]`);
+        if (input) {
+            let val = parseFloat(input.value) || 0;
+            val = Math.max(0, val + delta);
+            input.value = val;
+        }
+    }
+
+    function saveDailyMeals() {
+        const date = document.getElementById('meal-date').value;
+        if (!date) return alert('Please select a date');
+
+        const inputs = document.querySelectorAll('.meal-val-input');
+
+        inputs.forEach(input => {
+            const memberId = input.getAttribute('data-member-id');
+            const count = parseFloat(input.value) || 0;
+
+            // Find existing record or create new
+            const existingIdx = state.meals.findIndex(m => m.date === date && m.memberId === memberId);
+
+            if (count > 0) {
+                if (existingIdx > -1) {
+                    state.meals[existingIdx].count = count;
+                } else {
+                    state.meals.push({ id: Date.now() + Math.random(), date, memberId, count });
+                }
+            } else if (existingIdx > -1) {
+                // Remove entry if set to 0
+                state.meals.splice(existingIdx, 1);
+            }
+        });
+
+        saveState();
+        alert('Meals updated successfully!');
+    }
+
+    function renderMealHistory() {
+        const tbody = document.getElementById('meal-history-body');
+        tbody.innerHTML = '';
+
+        if (state.meals.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" class="empty-state">No meals logged yet.</td></tr>`;
+            return;
+        }
+
+        // Sort by date descending
+        const sortedMeals = [...state.meals].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        sortedMeals.forEach(m => {
+            const member = state.members.find(mem => mem.id === m.memberId);
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${m.date}</td>
+                <td>${member ? escapeHtml(member.name) : 'Deleted Member'}</td>
+                <td><strong>${m.count}</strong></td>
+                <td><button class="btn btn-danger" style="padding: 2px 8px; font-size: 0.75rem;" onclick="deleteMeal('${m.id}')">Delete</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function deleteMeal(id) {
+        state.meals = state.meals.filter(m => m.id != id);
+        saveState();
+    }
+
+    /**
+     * 4. Expense Management Methods
+     */
+    function renderBuyerDropdown() {
+        const select = document.getElementById('exp-buyer');
+        select.innerHTML = '<option value="">Select Buyer</option>';
+        state.members.forEach(mem => {
+            select.innerHTML += `<option value="${mem.id}">${escapeHtml(mem.name)}</option>`;
+        });
+    }
+
+    function addExpense(e) {
+        e.preventDefault();
+        const buyerId = document.getElementById('exp-buyer').value;
+        const amount = parseFloat(document.getElementById('exp-amount').value);
+        const desc = document.getElementById('exp-desc').value;
+        const date = document.getElementById('exp-date').value;
+
+        if (!buyerId || isNaN(amount) || amount <= 0) return alert('Invalid expense details');
+
+        state.expenses.push({ id: Date.now(), buyerId, amount, desc, date });
+
+        // Clear form
+        document.getElementById('exp-amount').value = '';
+        document.getElementById('exp-desc').value = '';
+
+        saveState();
+    }
+
+    function renderExpenseHistory() {
+        const tbody = document.getElementById('expense-history-body');
+        tbody.innerHTML = '';
+
+        if (state.expenses.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No grocery expenses logged yet.</td></tr>`;
+            return;
+        }
+
+        const sortedExpenses = [...state.expenses].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        sortedExpenses.forEach(exp => {
+            const buyer = state.members.find(m => m.id === exp.buyerId);
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${exp.date}</td>
+                <td>${buyer ? escapeHtml(buyer.name) : 'Deleted Member'}</td>
+                <td>${escapeHtml(exp.desc)}</td>
+                <td><strong>৳${parseFloat(exp.amount).toFixed(2)}</strong></td>
+                <td><button class="btn btn-danger" style="padding: 2px 8px; font-size: 0.75rem;" onclick="deleteExpense('${exp.id}')">Delete</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function deleteExpense(id) {
+        state.expenses = state.expenses.filter(e => e.id != id);
+        saveState();
+    }
+
+    /**
+     * 5. Member Management Methods
+     */
+    function addMember(e) {
+        e.preventDefault();
+        const input = document.getElementById('member-name-input');
+        const name = input.value.trim();
+
+        if (!name) return;
+
+        state.members.push({ id: 'm_' + Date.now(), name });
+        input.value = '';
+
+        saveState();
+    }
+
+    function deleteMember(id) {
+        if (!confirm("Are you sure? Removing a member will keep their historical entries but remove them from active logs.")) return;
+
+        state.members = state.members.filter(m => m.id !== id);
+        saveState();
+    }
+
+    function renderMembersList() {
+        const tbody = document.getElementById('members-list-body');
+        tbody.innerHTML = '';
+
+        if (state.members.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="2" class="empty-state">No members. Add someone above.</td></tr>`;
+            return;
+        }
+
+        state.members.forEach(m => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${escapeHtml(m.name)}</strong></td>
+                <td><button class="btn btn-danger" style="padding: 2px 8px; font-size: 0.75rem;" onclick="deleteMember('${m.id}')">Remove</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    /**
+     * Demo Data Onboarding & Reset
+     */
+    function demoData() {
+        if (!confirm("Load sample data for testing? This will append to your data.")) return;
+
+        const m1 = 'm_' + (Date.now() + 1);
+        const m2 = 'm_' + (Date.now() + 2);
+        const m3 = 'm_' + (Date.now() + 3);
+
+        state.members = [
+            { id: m1, name: 'Rahat' },
+            { id: m2, name: 'Tanvir' },
+            { id: m3, name: 'Sakib' }
+        ];
+
+        const today = new Date().toISOString().split('T')[0];
+
+        state.expenses = [
+            { id: 101, buyerId: m1, amount: 2500, desc: 'Rice, Oil & Spices', date: today },
+            { id: 102, buyerId: m2, amount: 1200, desc: 'Chicken & Vegetables', date: today }
+        ];
+
+        state.meals = [
+            { id: 201, date: today, memberId: m1, count: 2 },
+            { id: 202, date: today, memberId: m2, count: 1.5 },
+            { id: 203, date: today, memberId: m3, count: 2 }
+        ];
+
+        saveState();
+    }
+
+    function resetAllData() {
+        if (confirm("Are you sure you want to clear ALL data for the month? This cannot be undone.")) {
+            state = { members: [], expenses: [], meals: [] };
+            saveState();
+        }
+    }
+
+    // Helper Utility: Escape HTML to prevent XSS
+    function escapeHtml(str) {
+        return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+</script>
+</body>
+</html>
